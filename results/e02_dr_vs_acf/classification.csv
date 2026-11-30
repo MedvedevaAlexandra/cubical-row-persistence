@@ -1,0 +1,9 @@
+dataset,features,acc_mean,acc_std
+grf_sigma,ACF,0.8083,0.0053
+grf_sigma,DR,0.8317,0.0062
+grf_sigma,ACF+DR,0.8050,0.0155
+grf_sigma,DC,0.7733,0.0170
+voronoi_grains,ACF,0.6483,0.0232
+voronoi_grains,DR,0.5667,0.0105
+voronoi_grains,ACF+DR,0.6533,0.0125
+voronoi_grains,DC,0.7067,0.0097

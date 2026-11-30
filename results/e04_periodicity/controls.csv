@@ -1,0 +1,9 @@
+noise,features,acc_mean,acc_std
+0.5,ACF return,0.8817,0.0062
+0.5,SVD energy,1.0000,0.0000
+1.0,ACF return,0.9267,0.0033
+1.0,SVD energy,1.0000,0.0000
+2.0,ACF return,0.9150,0.0097
+2.0,SVD energy,1.0000,0.0000
+3.0,ACF return,0.9183,0.0033
+3.0,SVD energy,1.0000,0.0000

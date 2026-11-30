@@ -1,0 +1,4 @@
+label,delta_DC,delta_DR,corr_len_vertical,corr_len_horizontal
+1D-30X.jpg,0.0,1.6576349380300122,2,21
+2D-30X.jpg,0.0,0.21827305070813097,3,3
+2D convex-30X-1.jpg,8.881784197001252e-16,0.36034282151773134,2,3
