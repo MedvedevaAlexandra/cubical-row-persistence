@@ -1,0 +1,80 @@
+% Two-page project summary. Build with XeLaTeX; the figure comes from report/make_figure.py.
+% Numbers: tables in results/ produced by experiments/e01-e05 (identical to the original runs).
+% 3D numbers come from earlier runs and are not yet reproduced in this repository.
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=15mm,bottom=15mm,left=19mm,right=19mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\pagestyle{empty}
+
+\begin{document}
+
+{\raggedright\Large\bfseries Cubical and row-correlation persistent homology\\ of surface images: a comparison\par}
+
+\section{Problem}
+An existing analysis pipeline for atomic force microscopy images of surfaces~[1] passed the height map to a Vietoris--Rips complex as if it were a distance matrix. A height matrix is not symmetric, and the software reads only its lower triangle, so the barcode depended on how the image was stored; this was confirmed on the original data. The project therefore compares two well-defined constructions of persistent homology for an image $f\colon\{1,\dots,N\}^2\to\mathbb{R}$.
+\begin{itemize}
+\item \textbf{DC}, the cubical sublevel-set filtration of $f$ on the pixel grid (GUDHI, top-dimensional cells).
+\item \textbf{DR}, the Vietoris--Rips filtration on the rows of the image: each row is centred and normalised to a point $z_i$ on the unit sphere, and the distance between rows $i$ and $j$ is $\lVert z_i-z_j\rVert=\sqrt{2-2\rho_{ij}}$, where $\rho_{ij}$ is their correlation.
+\end{itemize}
+From the definitions, DC is invariant under rotations, reflections and transposition of the image, while DR is invariant under permutations of the rows, under a common permutation of the columns and under $r_i\mapsto a_ir_i+b_i$ with $a_i>0$, but changes under transposition. In particular, DR does not see the order of the rows.
+
+\section{Quantitative comparison}
+The experiments use synthetic Gaussian random fields, Voronoi grain maps, periodic and quasi-periodic patterns, 3D volumes and scanning electron microscopy (SEM) images. Each method is compared with the vertical autocorrelation function (ACF) of the image as a simple baseline.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+Task (classes) & Data & Noise & DC & DR & ACF \\
+\midrule
+Number of grains (4) & Voronoi grain maps, $128^2$, 120 images & 2\,\% & \textbf{0.71} & 0.57 & 0.65 \\
+Correlation length (4) & Gaussian random fields, $128^2$, 120 images & 0.3 & 0.77 & \textbf{0.83} & 0.81 \\
+Wave type (3) & travelling / two waves / aperiodic, 120 images & 0.5 & 0.66 & \textbf{1.00} & 0.86 \\
+Wave type (3) & same & 3.0 & 0.45 & 0.44 & \textbf{0.80} \\
+\bottomrule
+\end{tabular}\\[2pt]
+\begin{minipage}{0.97\linewidth}\footnotesize Table 1. Accuracy of logistic regression, 5-fold cross-validation repeated 5 times. Features. Rows 1--2: for DC and for DR, four numbers from the $H_1$ diagram (number of bars, persistence entropy, longest bar, total persistence); ACF at vertical lags $0,\dots,32$. Rows 3--4: for DR, the two longest $H_1$ bars and the longest $H_2$ bar; for DC, the same four numbers as above; ACF at lags $0,\dots,64$.\end{minipage}
+\end{center}
+
+\vspace{-4pt}
+\begin{center}
+\includegraphics[width=\linewidth]{figure.pdf}\\[1pt]
+\begin{minipage}{0.97\linewidth}\footnotesize
+Figure 1. (a) Change of DR persistence entropy when the image is transposed; for DC the change is exactly 0 for every image. SEM images and Gaussian random fields (GRF), $128\times128$. (b) Longest $H_1$ bar of DR for four synthetic patterns, mean over periods $L=8,16,32$; the noise has standard deviation relative to a unit-variance signal.
+\end{minipage}
+\end{center}
+
+\textbf{Orientation.} DR detects orientation, DC does not see it by construction (Figure~1a): on an SEM image of fibres the DR entropy changes by 2.26 under transposition, on granular and bumpy images by 0.08 and 0.49, on isotropic random fields by 0.04--0.26. In synthetic 3D grain structures (250 volumes, $128^3$, slices along each axis as points), DR finds on average 2 bars along the axis of elongated grains and about 25 across it (preliminary: the grain generator wraps the volume at its faces, and these 3D numbers will be recomputed after this is corrected).
+
+\textbf{Grains.} DC distinguishes grain structures best: the number of grains in Voronoi maps is classified with accuracy 0.71, against 0.57 for DR (Table~1).
+
+\section{DR and periodicity}
+\textbf{On random fields, DR measures noise.} For a Gaussian random field, the correlation between rows depends only on their distance $|i-j|$ and decreases with it. Then at every threshold the Rips graph joins exactly the rows with $|i-j|\le k$, and its clique complex is collapsible, so DR computed from the exact correlations has no $H_1$ classes at all. Numerically, the exact matrices gave an empty $H_1$ diagram in all 36 parameter settings, while the estimated ones gave 135--394 bars at vertical correlation length $\sigma_x=0.5$ and 11--14 at $\sigma_x=4$. All $H_1$ classes of DR on such fields come from the sampling error of the estimated correlations, and adding DR to the ACF did not improve classification (0.81 with or without DR; Table~1, row~2).
+
+\textbf{A long-lived class needs a closed curve of profiles.} A long $H_1$ bar appears when the normalised rows lie near a closed curve. For a travelling wave $f(i,x)=\cos(2\pi i/L)\,g_1(x)+\sin(2\pi i/L)\,g_2(x)$, for example oblique stripes, all rows lie on a circle in the plane spanned by $g_1,g_2$, and DR finds one long bar (Figure~1b). A sum of two waves with incommensurable periods gives a torus: two long $H_1$ bars and one $H_2$ bar, as Tralie and Perea found for quasi-periodic video~[2]. A standing wave $\sin(2\pi i/L)\,g(x)$ is invisible: all its rows equal $\pm g$. Since DR ignores the order of rows, it detects the shape of the set of row profiles rather than periodicity along an axis; DR on the columns of a travelling wave finds the same loop. The wave classes also differ in the rank of the image, and two principal-component shares separate them perfectly, so Table~1 shows what DR responds to, not an advantage over every baseline.
+
+\section{Conclusion}
+The two methods are complementary. DC suits images whose information lies in the shape of the relief, such as grains, pores and blob-like structures, and it is insensitive to orientation. DR suits images with oriented or periodic structure, such as fibres, stripes and ripples; on random isotropic textures it detects only sampling noise.
+
+\textbf{Status.} The 2D experiments were re-run on 30.11.2026 and reproduced the saved values exactly. The 3D numbers are preliminary, and a test on real AFM and SEM images with phase-randomised surrogates is in progress. Code: Python (GUDHI, Ripser, scikit-learn); a public repository is in preparation.
+
+{\footnotesize
+[1] M.\,V.~Zhukov et al. AFM-topological data analysis of brass after ultrasonic surface modification. \textit{ACS Appl.\ Eng.\ Mater.} 1(8) (2023), 2084--2091.
+[2] C.\,J.~Tralie, J.\,A.~Perea. (Quasi)periodicity quantification in video data, using topology. \textit{SIAM J.\ Imaging Sci.} 11(2) (2018).\par}
+
+\end{document}
