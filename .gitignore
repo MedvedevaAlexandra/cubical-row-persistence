@@ -1,0 +1,34 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# data never committed
+data/
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.txt.gz
+
+# images only allowed inside results/ and report/
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.bmp
+*.png
+!results/**/*.png
+!report/**/*.png
+
+# build outputs
+*.aux
+*.log
+*.synctex.gz
+*.fdb_latexmk
+*.fls

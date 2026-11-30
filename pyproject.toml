@@ -1,0 +1,30 @@
+[project]
+name = "dcdr"
+version = "0.1.0"
+description = "Cubical vs. row-correlation persistent homology of surface images"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "gudhi==3.12.0",
+    "ripser==0.6.15",
+    "numpy==2.5.0",
+    "scipy==1.18.0",
+    "scikit-learn==1.9.0",
+    "pandas==3.0.3",
+    "matplotlib==3.11.0",
+    "pillow==12.2.0",
+    "scikit-image",
+]
+
+[dependency-groups]
+dev = ["pytest==9.1.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dcdr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
